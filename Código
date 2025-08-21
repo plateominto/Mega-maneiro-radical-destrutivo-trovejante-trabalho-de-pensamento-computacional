@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐔 Galinha Atravessa a Estrada - RPG Visual</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: linear-gradient(135deg, #D7CCC8 0%, #BCAAA4 30%, #A1887F 60%, #8D6E63 100%);
+            color: #3E2723;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-attachment: fixed;
+            position: relative;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Tela de História */
+        .story-screen {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            text-align: center;
+        }
+
+        .story-box {
+            background: linear-gradient(135deg, #FFF8E1 0%, #F3E5AB 50%, #E6D690 100%);
+            border: 6px solid #F57F17;
+            border-radius: 25px;
+            padding: 40px;
+            max-width: 800px;
+            box-shadow: 0 15px 40px rgba(245, 127, 23, 0.4);
+            margin: 20px;
+            transition: opacity 0.5s ease;
+        }
+
+        .story-title {
+            font-size: 2.5em;
+            color: #E65100;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        .story-text {
+            font-size: 1.4em;
+            line-height: 1.8;
+            color: #3E2723;
+            margin-bottom: 30px;
+        }
+
+        .story-choice {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .choice-btn {
+            background: linear-gradient(135deg, #66BB6A 0%, #4CAF50 50%, #388E3C 100%);
+            color: #FFFFFF;
+            border: 4px solid #2E7D32;
+            border-radius: 15px;
+            padding: 20px 25px;
+            font-size: 1.2em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            font-weight: bold;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+        }
+
+        .choice-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(46, 125, 50, 0.4);
+        }
+        
+        /* Header do jogo */
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 25px;
+            background: linear-gradient(135deg, #FF6F00 0%, #FF8F00 25%, #FFA000 50%, #FFB300 75%, #FFC107 100%);
+            border: 6px solid #E65100;
+            border-radius: 25px;
+            box-shadow: 0 15px 40px rgba(230, 81, 0, 0.4);
+        }
+
+        .header h1 {
+            color: #FFFFFF;
+            font-size: 2.8em;
+            margin-bottom: 8px;
+            text-shadow: 4px 4px 8px rgba(0, 0, 0, 0.4);
+            font-weight: bold;
+        }
+
+        .header p {
+            color: #FFF8E1;
+            font-style: italic;
+            font-size: 1.3em;
+            text-shadow: 2px 2px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .game-area {
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+            gap: 25px;
+        }
+
+        .game-status {
+            background: linear-gradient(135deg, #FFF8E1 0%, #F3E5AB 50%, #E6D690 100%);
+            border: 4px solid #F57F17;
+            border-radius: 20px;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            text-align: center;
+            box-shadow: 0 8px 25px rgba(245, 127, 23, 0.3);
+        }
+
+        .status-item {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.9), rgba(255, 248, 225, 0.8));
+            padding: 15px;
+            border-radius: 15px;
+            border: 3px solid #FF8F00;
+            font-weight: bold;
+            font-size: 1.1em;
+            box-shadow: inset 0 2px 10px rgba(255, 143, 0, 0.2);
+        }
+        
+        .road-simulation {
+            background-color: #424242;
+            border: 5px solid #5D4037;
+            border-radius: 20px;
+            position: relative;
+            height: 550px;
+            overflow: hidden;
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.4);
+        }
+
+        .chicken {
+            position: absolute;
+            font-size: 2.5em;
+            transition: top 0.2s ease-out;
+            z-index: 15;
+            filter: drop-shadow(3px 3px 8px rgba(0, 0, 0, 0.6));
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40px;
+            height: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .car {
+            position: absolute;
+            height: 28px;
+            border-radius: 12px;
+            z-index: 10;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.6);
+            border: 2px solid rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            color: white;
+            font-size: 1.2em;
+            justify-content: center;
+        }
+        
+        .car-left { animation: moveLeft linear infinite; }
+        .car-right { animation: moveRight linear infinite; }
+
+        @keyframes moveLeft {
+            from { left: 110%; }
+            to { left: -150px; }
+        }
+        @keyframes moveRight {
+            from { left: -150px; }
+            to { left: 110%; }
+        }
+
+        .controls {
+            background: linear-gradient(135deg, #D7CCC8 0%, #BCAAA4 50%, #A1887F 100%);
+            border: 5px solid #5D4037;
+            border-radius: 25px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(93, 64, 55, 0.4);
+        }
+
+        .controls-title {
+            font-size: 1.3em;
+            color: #3E2723;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .action-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .action-btn {
+            background: linear-gradient(135deg, #66BB6A 0%, #4CAF50 50%, #388E3C 100%);
+            color: #FFFFFF;
+            border: 4px solid #2E7D32;
+            border-radius: 15px;
+            padding: 15px 20px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            font-weight: bold;
+        }
+        .action-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px rgba(46, 125, 50, 0.5);
+        }
+        .action-btn.pause {
+            background: linear-gradient(135deg, #FF9800 0%, #F57C00 50%, #E65100 100%);
+            border-color: #BF360C;
+        }
+        
+        .victory, .defeat {
+            border-radius: 25px;
+            padding: 40px;
+            text-align: center;
+            color: white;
+            margin-top: 25px;
+        }
+        .victory {
+            background: linear-gradient(135deg, #4CAF50 0%, #81C784 100%);
+            border: 6px solid #2E7D32;
+        }
+        .defeat {
+            background: linear-gradient(135deg, #F44336 0%, #EF9A9A 100%);
+            border: 6px solid #D32F2F;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #FF6F00 0%, #FFA000 100%);
+            color: white;
+            border: 5px solid #E65100;
+            border-radius: 20px;
+            padding: 18px 35px;
+            font-size: 1.4em;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 25px;
+        }
+
+        .hidden { display: none; }
+
+        .collision-effect {
+            animation: collisionFlash 0.3s;
+        }
+        @keyframes collisionFlash {
+            50% { filter: brightness(3); }
+        }
+        
+        .controls.game-ended {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .story-choice { grid-template-columns: 1fr; }
+            .game-status { grid-template-columns: 1fr 1fr; }
+            .action-buttons { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div id="storyScreen" class="story-screen">
+            <div class="story-box">
+                <div class="story-title" id="storyTitle"></div>
+                <div class="story-text" id="storyText"></div>
+                <div class="story-choice" id="storyChoice"></div>
+            </div>
+        </div>
+
+        <div id="gameScreen" class="hidden">
+            <div class="header">
+                <h1>POR QUE A GALINHA ATRAVESSOU A ESTRADA?</h1>
+                <p>Para chegar do outro lado viva no deserto! 🏜️</p>
+            </div>
+            <div class="game-area">
+                <div class="game-status">
+                    <div class="status-item">🏁 Posição: <span id="position">0/16</span></div>
+                    <div class="status-item">💚 Vidas: <span id="lives">3</span></div>
+                    <div class="status-item">⏱️ Tempo: <span id="timer">00:00</span></div>
+                    <div class="status-item">🎯 Meta: Atravessar!</div>
+                </div>
+                <div class="road-simulation" id="roadSimulation">
+                    <div class="chicken" id="chicken">🐔</div>
+                </div>
+                <div class="controls" id="gameControls">
+                    <div class="controls-title">🎮 CONTROLES 🎮</div>
+                    <div class="action-buttons">
+                        <button class="action-btn" onclick="makeMove('back')">⬅️ Voltar (S)</button>
+                        <button class="action-btn pause" id="pauseBtn" onclick="togglePause()">⏸️ Pausar (Espaço)</button>
+                        <button class="action-btn" onclick="makeMove('forward')">➡️ Avançar (W)</button>
+                    </div>
+                </div>
+            </div>
+            <div id="gameMessage"></div>
+        </div>
+    </div>
+
+    <script>
+        // --- ELEMENTOS DO DOM ---
+        const storyScreen = document.getElementById('storyScreen');
+        const storyTitleEl = document.getElementById('storyTitle');
+        const storyTextEl = document.getElementById('storyText');
+        const storyChoiceEl = document.getElementById('storyChoice');
+        const gameScreen = document.getElementById('gameScreen');
+        const chickenEl = document.getElementById('chicken');
+        const roadSimulationEl = document.getElementById('roadSimulation');
+        const gameMessageEl = document.getElementById('gameMessage');
+        const gameControlsEl = document.getElementById('gameControls');
+        const pauseBtn = document.getElementById('pauseBtn');
+
+        // --- DADOS DA HISTÓRIA ---
+        const storyData = {
+            start: {
+                title: "O Despertar",
+                text: "Você acorda com os solavancos de um veículo em movimento. Cacarejos nervosos preenchem o ar, junto com um cheiro de poeira e medo. Onde você está?",
+                choices: [
+                    { text: "Olhar ao redor", nextNode: "look" },
+                    { text: "Ficar quieto e ouvir", nextNode: "listen" }
+                ]
+            },
+            look: {
+                title: "A Realidade Cruel",
+                text: "Você se ergue e vê dezenas de outras aves, todas amontoadas. Através de uma fresta na madeira, você vê a estrada passando em alta velocidade. É um caminhão de transporte. E você sabe que o destino não é um lugar feliz.",
+                choices: [
+                    { text: "Lutar pela liberdade!", nextNode: "decision" },
+                    { text: "Aceitar o destino...", nextNode: "gameOver_surrender" }
+                ]
+            },
+            listen: {
+                title: "Sussurros do Medo",
+                text: "Você apura a audição acima do barulho do motor. Uma galinha mais velha ao seu lado sussurra com a voz trêmula: 'Eles estão nos levando... para o abatedouro'. Um calafrio percorre sua espinha.",
+                choices: [
+                    { text: "Isso não vai acontecer!", nextNode: "decision" },
+                    { text: "É o fim da linha...", nextNode: "gameOver_surrender" }
+                ]
+            },
+            decision: {
+                title: "A Escolha de Viver",
+                text: "A resignação das outras aves é palpável, mas uma chama de rebeldia acende em seu coração. Você não será levada para o fim sem lutar. Você vai fugir. Mas como?",
+                choices: [
+                    { text: "Forçar a trava solta da grade", nextNode: "escape_latch" },
+                    { text: "Bicar a madeira podre no chão", nextNode: "escape_wood" }
+                ]
+            },
+            escape_latch: {
+                title: "A Fuga!",
+                text: "Com toda a sua força, você se joga contra a trava enferrujada. Uma, duas, três vezes... e ela cede! A liberdade está a um salto de distância!",
+                choices: [{ text: "Saltar para a estrada!", nextNode: "startGame" }]
+            },
+            escape_wood: {
+                title: "A Fuga!",
+                text: "Você bica a madeira úmida e frágil com determinação. As lascas voam e logo um buraco se forma, grande o suficiente para você passar. A liberdade está a um salto de distância!",
+                choices: [{ text: "Saltar para a estrada!", nextNode: "startGame" }]
+            },
+            gameOver_surrender: {
+                title: "Fim da Linha...",
+                text: "Você abaixa a cabeça, aceitando o seu terrível destino. O caminhão chega a um lugar barulhento e assustador... Sua jornada termina aqui.",
+                isGameOver: true
+            }
+        };
+
+        // --- CONFIGURAÇÕES DO JOGO ---
+        const TOTAL_POSITIONS = 16;
+        const roadLanesConfig = [
+            { safe: true }, // Pos 0
+            { safe: false, dir: 'r', speed: 3.5 }, { safe: false, dir: 'l', speed: 4 },
+            { safe: false, dir: 'r', speed: 3 }, { safe: false, dir: 'l', speed: 5 },
+            { safe: false, dir: 'r', speed: 4.5 }, { safe: false, dir: 'l', speed: 3.8 },
+            { safe: false, dir: 'r', speed: 3.2 }, { safe: false, dir: 'l', speed: 5.5 },
+            { safe: true }, // Pos 8 
+            { safe: false, dir: 'r', speed: 4 }, { safe: false, dir: 'l', speed: 3.5 },
+            { safe: false, dir: 'r', speed: 5 }, { safe: false, dir: 'l', speed: 4.2 },
+            { safe: false, dir: 'r', speed: 3.6 }, { safe: false, dir: 'l', speed: 4.8 },
+            { safe: true } // Pos 16
+        ];
+
+        let gameState = {};
+
+        // --- LÓGICA DE ESTADO DO JOGO ---
+        function resetGameState() {
+            gameState = {
+                position: 0, lives: 3, active: false, paused: false,
+                startTime: 0, elapsedTime: 0, carInterval: null,
+                timerInterval: null, lastMoveTime: 0,
+            };
+        }
+
+        function startGame() {
+            resetGameState();
+            gameState.active = true;
+            gameState.startTime = Date.now();
+            
+            gameMessageEl.innerHTML = '';
+            gameControlsEl.classList.remove('game-ended');
+            document.querySelectorAll('.car').forEach(car => car.remove());
+
+            gameState.carInterval = setInterval(createCar, 700);
+            gameState.timerInterval = setInterval(updateTimer, 1000);
+
+            updateUI();
+            updateChickenPosition();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // --- FUNÇÕES DA HISTÓRIA ---
+        function updateStory(nodeName) {
+            const node = storyData[nodeName];
+            
+            if (node.isGameOver) {
+                storyTitleEl.textContent = node.title;
+                storyTextEl.innerHTML = node.text;
+                storyChoiceEl.innerHTML = `<button class="restart-btn" onclick="window.location.reload()">Recomeçar</button>`;
+                storyChoiceEl.style.gridTemplateColumns = '1fr';
+                return;
+            }
+
+            storyTitleEl.textContent = node.title;
+            storyTextEl.innerHTML = node.text;
+            storyChoiceEl.innerHTML = ''; 
+
+            if(node.choices.length < 2) {
+                storyChoiceEl.style.gridTemplateColumns = '1fr';
+            } else {
+                storyChoiceEl.style.gridTemplateColumns = '1fr 1fr';
+            }
+
+            node.choices.forEach(choice => {
+                const button = document.createElement('button');
+                button.className = 'choice-btn';
+                button.textContent = choice.text;
+                button.onclick = () => chooseOption(choice.nextNode);
+                storyChoiceEl.appendChild(button);
+            });
+        }
+        
+        function chooseOption(nextNode) {
+            if (nextNode === "startGame") {
+                initializeGame();
+            } else {
+                updateStory(nextNode);
+            }
+        }
+
+        function initializeGame() {
+            storyScreen.classList.add('hidden');
+            gameScreen.classList.remove('hidden');
+            startGame();
+        }
+
+        // --- ATUALIZAÇÕES DE TELA (UI) ---
+        function updateUI() {
+            document.getElementById('position').textContent = `${gameState.position}/${TOTAL_POSITIONS}`;
+            document.getElementById('lives').textContent = '💚'.repeat(gameState.lives);
+        }
+
+        function updateTimer() {
+            if (!gameState.active || gameState.paused) return;
+            gameState.elapsedTime = Math.floor((Date.now() - gameState.startTime) / 1000);
+            const minutes = String(Math.floor(gameState.elapsedTime / 60)).padStart(2, '0');
+            const seconds = String(gameState.elapsedTime % 60).padStart(2, '0');
+            document.getElementById('timer').textContent = `${minutes}:${seconds}`;
+        }
+
+        function updateChickenPosition() {
+            const yPercent = 100 - ((gameState.position / TOTAL_POSITIONS) * 100);
+            chickenEl.style.top = `${yPercent}%`;
+            chickenEl.style.transform = `translate(-50%, -50%)`;
+        }
+
+        // --- LÓGICA DO JOGO ---
+        function makeMove(direction) {
+            if (!gameState.active || gameState.paused || Date.now() - gameState.lastMoveTime < 200) return;
+            gameState.lastMoveTime = Date.now();
+
+            if (direction === 'forward' && gameState.position < TOTAL_POSITIONS) gameState.position++;
+            else if (direction === 'back' && gameState.position > 0) gameState.position--;
+
+            updateChickenPosition();
+            updateUI();
+
+            if (gameState.position === TOTAL_POSITIONS) {
+                endGame(true);
+            }
+        }
+
+        function createCar() {
+            if(!gameState.active || gameState.paused) return;
+            const laneIndex = Math.floor(Math.random() * (TOTAL_POSITIONS + 1));
+            const config = roadLanesConfig[laneIndex];
+            if (!config || config.safe) return;
+
+            const car = document.createElement('div');
+            car.className = 'car';
+            const colors = ['#E53935', '#1E88E5', '#43A047', '#FDD835', '#8E24AA'];
+            car.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+            car.style.width = `${Math.floor(Math.random() * 40) + 60}px`;
+            
+            const yPercent = 100 - ((laneIndex / TOTAL_POSITIONS) * 100);
+            car.style.top = `${yPercent}%`;
+            car.style.transform = 'translateY(-50%)';
+
+            car.classList.add(config.dir === 'l' ? 'car-left' : 'car-right');
+            car.style.animationDuration = `${config.speed}s`;
+            
+            roadSimulationEl.appendChild(car);
+            setTimeout(() => car.remove(), (config.speed * 1000) + 500);
+        }
+
+        function checkCollisions() {
+            if(!gameState.active || gameState.paused) return;
+            const currentLane = roadLanesConfig[gameState.position];
+            if (currentLane.safe) return;
+
+            const chickenRect = chickenEl.getBoundingClientRect();
+            const hitboxPadding = 8;
+            const chickenHitbox = {
+                left: chickenRect.left + hitboxPadding,
+                right: chickenRect.right - hitboxPadding,
+                top: chickenRect.top + hitboxPadding,
+                bottom: chickenRect.bottom - hitboxPadding
+            };
+
+            for (const car of document.querySelectorAll('.car')) {
+                const carRect = car.getBoundingClientRect();
+                if (chickenHitbox.left < carRect.right && chickenHitbox.right > carRect.left &&
+                    chickenHitbox.top < carRect.bottom && chickenHitbox.bottom > carRect.top) {
+                    handleCollision();
+                    return;
+                }
+            }
+        }
+        
+        function handleCollision() {
+            if(!gameState.active) return;
+            gameState.lives--;
+            roadSimulationEl.classList.add('collision-effect');
+            setTimeout(() => roadSimulationEl.classList.remove('collision-effect'), 300);
+
+            if (gameState.lives <= 0) {
+                endGame(false);
+            } else {
+                gameState.position = 0; 
+                updateChickenPosition();
+                updateUI();
+            }
+        }
+
+        function endGame(isVictory) {
+            gameState.active = false;
+            clearInterval(gameState.carInterval);
+            clearInterval(gameState.timerInterval);
+            gameControlsEl.classList.add('game-ended');
+            
+            let message = isVictory ? `
+                <div class="victory">
+                    <h2>VITÓRIA! 🏆</h2>
+                    <p>Você atravessou em ${gameState.elapsedTime}s!</p>
+                    <button class="restart-btn" onclick="startGame()">Jogar Novamente</button>
+                </div>` : `
+                <div class="defeat">
+                    <h2>FIM DE JOGO! ☠️</h2>
+                    <p>Você não conseguiu atravessar.</p>
+                    <button class="restart-btn" onclick="startGame()">Tentar Novamente</button>
+                </div>`;
+            gameMessageEl.innerHTML = message;
+        }
+
+        function togglePause() {
+            if (!gameState.active) return;
+            gameState.paused = !gameState.paused;
+            const cars = document.querySelectorAll('.car');
+            if (gameState.paused) {
+                pauseBtn.innerHTML = '▶️ Retomar (Espaço)';
+                cars.forEach(car => car.style.animationPlayState = 'paused');
+            } else {
+                pauseBtn.innerHTML = '⏸️ Pausar (Espaço)';
+                cars.forEach(car => car.style.animationPlayState = 'running');
+            }
+        }
+
+        function gameLoop() {
+            if (gameState.active && !gameState.paused) {
+                checkCollisions();
+            }
+            if (gameState.active) {
+                requestAnimationFrame(gameLoop);
+            }
+        }
+
+        // --- CONTROLES ---
+        document.addEventListener('keydown', (e) => {
+            if (!gameState.active) return;
+            if (e.key === ' ' || e.key === 'Spacebar') {
+                e.preventDefault();
+                togglePause();
+            }
+            if (gameState.paused) return;
+            
+            if (e.key === 'w' || e.key === 'ArrowUp') makeMove('forward');
+            if (e.key === 's' || e.key === 'ArrowDown') makeMove('back');
+        });
+
+        // --- INICIALIZAÇÃO DO SCRIPT ---
+        resetGameState();
+        updateStory('start');
+
+    </script>
+</body>
+</html>
